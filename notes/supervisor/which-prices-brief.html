@@ -1,0 +1,384 @@
+<meta charset="utf-8">
+<title>Which Prices Move Demand, Brief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,500&display=swap">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] },
+  svg: { fontCache: "global" },
+  startup: { typeset: true }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
+<style>
+/* Layout: a five-part paged memo (setting, method, results, validity, power); one reading column, tabs above, prev/next below. */
+:root {
+  --bg: #fbfcfc;
+  --fg: #1b2226;
+  --muted: #56626a;
+  --rule: #d9e0e3;
+  --panel: #f1f5f6;
+  --accent: #1d5f7a;
+  --ok: #1f6b3a;
+  --warn: #8a5300;
+  --off: #8b2f2f;
+  --ind: #2a78d6;
+  --hh: #d4581f;
+  --placebo: #8d989e;
+  --band-hh: rgba(212, 88, 31, 0.20);
+  --band-paper: rgba(86, 98, 106, 0.18);
+  --dearer: #c8412f; --cheaper: #6250d6; --same: #8d989e;
+  --ramp-lo: #f1f6fc; --ramp-hi: #0d366b;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141a1d; --fg: #e7ecee; --muted: #a3b0b6; --rule: #2c373c; --panel: #1b2327;
+    --accent: #6fb3cc; --ok: #6cc28a; --warn: #e0a54a; --off: #eb8a8a;
+    --ind: #4a90e8; --hh: #e0713d; --placebo: #7d898f;
+    --band-hh: rgba(224, 113, 61, 0.24); --band-paper: rgba(163, 176, 182, 0.20); --dearer: #e0614d; --cheaper: #9085e9; --same: #b3bec4; --ramp-lo: #1f2a31; --ramp-hi: #8fc2ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141a1d; --fg: #e7ecee; --muted: #a3b0b6; --rule: #2c373c; --panel: #1b2327;
+  --accent: #6fb3cc; --ok: #6cc28a; --warn: #e0a54a; --off: #eb8a8a;
+  --ind: #4a90e8; --hh: #e0713d; --placebo: #7d898f;
+  --band-hh: rgba(224, 113, 61, 0.24); --band-paper: rgba(163, 176, 182, 0.20); --dearer: #e0614d; --cheaper: #9085e9; --same: #b3bec4; --ramp-lo: #1f2a31; --ramp-hi: #8fc2ff;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.55; }
+.wrap { max-width: 48rem; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px));
+        padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-block: 36px 64px; display: grid; gap: 28px; }
+header.top { display: grid; gap: 8px; }
+.eyebrow { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-family: var(--display); font-size: clamp(30px, 5vw, 40px); line-height: 1.12; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: clamp(24px, 4vw, 29px); line-height: 1.2; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-size: 20px; line-height: 1.3; margin: 0; }
+h4 { font-size: 16px; margin: 0; }
+p, ul, ol { margin: 0; }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--rule); padding-bottom: 10px; }
+nav.tabs a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 15px; padding: 6px 12px; border-radius: 6px;
+             display: inline-flex; gap: 8px; align-items: baseline; }
+nav.tabs a .n { font-family: var(--display); font-size: 14px; }
+nav.tabs a:hover { background: var(--panel); color: var(--fg); }
+nav.tabs a[aria-current="page"] { background: var(--panel); color: var(--accent); }
+nav.tabs a:focus-visible, .pager a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+article.pg { display: grid; gap: 34px; }
+article.pg > header { display: grid; gap: 10px; }
+section { display: grid; gap: 14px; min-width: 0; }
+.lede { font-size: 19px; line-height: 1.5; }
+.answer { border-left: 3px solid var(--accent); padding-left: 16px; display: grid; gap: 8px; }
+ul, ol { padding-left: 1.2em; display: grid; gap: 6px; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.r, th.r { text-align: right; }
+tr.pref td { font-weight: 600; }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+        padding: 1px 7px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+.chip.ok { color: var(--ok); } .chip.warn { color: var(--warn); } .chip.off { color: var(--off); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two > div { min-width: 0; display: grid; gap: 8px; align-content: start; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 6px; }
+@media (max-width: 620px) { .two { grid-template-columns: 1fr; } }
+.periods { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; }
+.periods span { height: 22px; border-radius: 2px; }
+.periods-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.p-peak { background: var(--hh); } .p-mid { background: var(--band-hh); } .p-off { background: var(--panel); border: 1px solid var(--rule); }
+.math { background: var(--panel); border-radius: 6px; padding: 12px 16px; overflow-x: auto; }
+.math mjx-container { margin: 0.4em 0 !important; }
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; min-width: 0; }
+@media (max-width: 520px) { dl.terms { grid-template-columns: 1fr; gap: 2px 0; } dl.terms dd { margin-bottom: 8px; } }
+.figure { display: grid; gap: 10px; min-width: 0; }
+.figure .cap { font-size: 14px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; }
+.sw.ring { background: transparent; border: 2px solid var(--ind); width: 7px; height: 7px; }
+.sw.band { border-radius: 2px; width: 18px; height: 10px; }
+.sw.dash { width: 20px; height: 0; border-radius: 0; border-top: 2px dashed var(--placebo); }
+.sw.solid { width: 20px; height: 0; border-radius: 0; border-top: 2px solid var(--placebo); }
+.chart-box { position: relative; }
+svg.chart { width: 100%; height: auto; display: block; }
+svg.chart text { fill: var(--muted); font-family: var(--body); font-size: 12px; }
+svg.chart text.lab { fill: var(--fg); font-size: 13px; font-weight: 600; }
+svg.chart text.val { fill: var(--fg); font-weight: 600; font-size: 12.5px; }
+#forest text { font-size: 14px; }
+#forest text.lab { font-size: 15px; }
+#forest text.val { font-size: 14px; }
+svg.chart .grid { stroke: var(--rule); stroke-width: 1; }
+svg.chart .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.panels > div { min-width: 0; display: grid; gap: 4px; }
+.panels h4 { font-size: 15px; }
+@media (max-width: 620px) { .panels { grid-template-columns: 1fr; } }
+.tip { position: absolute; pointer-events: none; background: var(--bg); border: 1px solid var(--rule);
+       border-radius: 6px; padding: 7px 10px; font-size: 13px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+       width: max-content; max-width: 240px; z-index: 2; }
+.decide { list-style: none; padding-left: 0; gap: 12px; }
+.decide li { display: grid; gap: 4px; padding: 12px 14px; background: var(--panel); border-radius: 6px; }
+details { font-size: 14px; display: grid; gap: 8px; }
+details p, details ul { margin-top: 8px; }
+summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.pager { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rule); padding-top: 14px; }
+.pager a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.pager a[hidden] { display: none; }
+footer { font-size: 14px; color: var(--muted); display: grid; gap: 4px; }
+code { font-size: 0.9em; overflow-wrap: anywhere; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Spanish electricity thesis · supervisor update, brief version · 2 December 2026</div>
+    <h1>Which Prices Move Demand</h1>
+    <p class="lede">Spain's 1 June 2021 tariff reform moved households onto time-of-use network charges and redrew firms'
+      period calendars. I use it to ask which prices move electricity demand, and for whom.</p>
+  </header>
+
+  <div class="answer">
+    <p><b>Large industry responds to the regulated period price it can plan around, not to the hourly wholesale price.</b>
+      Its 2021 response is −0.15 to −0.32; low-voltage users −0.11 (the difference is not tested). Medium firms shift load in
+      every summer 2022–25.</p>
+  </div>
+
+  <section>
+      <div class="figure">
+        <h3>Figure 1. What the reform changed: network tolls and charges by hour</h3>
+        <h4>Households, 2.0TD: periods since 1 June 2021 (before: one flat price)</h4>
+        <div>
+          <div class="periods" aria-label="Weekday periods by hour: off-peak 0–8h, mid 8–10h, peak 10–14h, mid 14–18h, peak 18–22h, mid 22–24h">
+            <span class="p-off"></span><span class="p-off"></span><span class="p-off"></span><span class="p-off"></span>
+            <span class="p-off"></span><span class="p-off"></span><span class="p-off"></span><span class="p-off"></span>
+            <span class="p-mid"></span><span class="p-mid"></span>
+            <span class="p-peak"></span><span class="p-peak"></span><span class="p-peak"></span><span class="p-peak"></span>
+            <span class="p-mid"></span><span class="p-mid"></span><span class="p-mid"></span><span class="p-mid"></span>
+            <span class="p-peak"></span><span class="p-peak"></span><span class="p-peak"></span><span class="p-peak"></span>
+            <span class="p-mid"></span><span class="p-mid"></span>
+          </div>
+          <div class="periods-axis"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="sw band p-peak"></i>peak 10–14h, 18–22h (133 €/MWh)</span>
+          <span><i class="sw band p-mid"></i>mid (42)</span>
+          <span><i class="sw band p-off"></i>off-peak 0–8h and weekends (6)</span>
+          <span>before: 44 at every hour</span>
+        </div>
+        <h4>Firms, 6.1TD (2 to 51 €/MWh; 6.2–6.4TD same calendar, lower prices)</h4>
+        <div class="legend" aria-hidden="true">
+          <span>cheap <i class="sw band" style="width: 64px; border: 1px solid var(--rule); background: linear-gradient(90deg, var(--ramp-lo), var(--ramp-hi))"></i> expensive (hover for €/MWh)</span>
+        </div>
+        <div class="panels">
+          <div><p class="small muted">Before</p><div class="chart-box" id="f0box"><svg class="chart" id="f0" viewBox="0 0 400 214" role="img" aria-label="Firms before the reform: six periods; daytime dearest in December to February and June to July; August cheapest all day."></svg><div class="tip" hidden></div></div></div>
+          <div><p class="small muted">After</p><div class="chart-box" id="f1box"><svg class="chart" id="f1" viewBox="0 0 400 214" role="img" aria-label="Firms after the reform: dearer daytime in most months, two daily peaks (9–14h and 18–22h), August no longer the cheapest month."></svg><div class="tip" hidden></div></div></div>
+        </div>
+        <p class="cap">Firms: before, August was the cheapest rate all day and July's peak ran 11–19h; after, every month has two
+          daily peaks (9–14h and 18–22h). Working days of 2021; tolls and
+          charges only (no wholesale price, no power term).</p>
+      </div>
+    </section>
+
+  <section>
+    <h3>Design</h3>
+    <p>I follow Enrich, Li, Mizrahi and Reguant (JEEM 2024): a LASSO prediction of normal demand, a triple difference
+      against Portugal and weekends, and an elasticity on the reform's price change. My additions: firms, the
+      regulated-versus-wholesale contrast, and a new strategy for statistical inference: each summer is one observation,
+      2021 against six pre-reform summers (2014–2019).</p>
+  </section>
+
+    <section>
+      <h3>Figure 2. Which price moves whom</h3>
+      <div class="figure">
+        <div class="legend" aria-hidden="true">
+          <span><i class="sw" style="background: var(--ind)"></i>Firms</span>
+          <span><i class="sw" style="background: var(--hh)"></i>Low voltage</span>
+          <span><i class="sw band" style="background: var(--band-paper)"></i>Published range</span>
+        </div>
+        <div class="chart-box" id="forestbox">
+          <svg class="chart" id="forest" viewBox="0 0 720 420" role="img"
+               aria-label="Elasticity estimates with 95% intervals. Large industry against the regulated period price: −0.32 under the mean null and −0.15 under the trend null. Medium firms 2022–25: −0.025. Low voltage: −0.11; households alone −0.05. Replication: −0.06 to −0.09. Published paper: −0.08 to −0.135. Large industry against the hourly wholesale price: 0.00."></svg>
+          <div class="tip" hidden></div>
+        </div>
+        <p class="cap">Points with 95% intervals; shaded bars are ranges. p is one-sided (households: rank among 26 windows;
+          wholesale: two-sided). The wholesale row is a same-hour impact elasticity, day-ahead price instrumented with wind
+          speed, 2019–2023.</p>
+        <details>
+          <summary>Show the numbers</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Estimate</th><th class="r">Elasticity</th><th class="r">95% interval</th><th class="r">p</th></tr></thead>
+              <tbody id="forestTable"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+  <section>
+    <h3>For discussion</h3>
+    <ol class="decide">
+      <li><b>Novelty.</b> The design follows Enrich et al. closely. Are the firm groups, the price contrast and the inference
+        enough? A literature search found no paper on firms under this reform.</li>
+      <li><b>Headline.</b> Pooled −0.15 to −0.32, or by tariff?</li>
+      <li><b>Persistence.</b> How to frame that large industry's response fades while medium firms keep shifting?</li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>Full version with method, validity and power: <a href="https://claude.ai/artifact/TzVbdYcSD1jpR9ZWCabdeX">Which Prices Move Demand</a>. All results preliminary.</span>
+  </footer>
+</div>
+
+<script>
+/* ---------- figures ---------- */
+(function () {
+  var ns = "http://www.w3.org/2000/svg";
+  function mk(svg, tag, attrs, text) {
+    var e = document.createElementNS(ns, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function sgn(v, d) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d); }
+  function hover(box, el, html) {
+    var tip = box.querySelector(".tip");
+    function place(x, y) {
+      tip.innerHTML = html; tip.hidden = false;
+      var w = box.clientWidth, tw = tip.offsetWidth;
+      var left = x + 14; if (left + tw > w) left = Math.max(0, x - tw - 14);
+      tip.style.left = left + "px"; tip.style.top = Math.max(0, y - 12) + "px";
+    }
+    function at(e) { var r = box.getBoundingClientRect(); place(e.clientX - r.left, e.clientY - r.top); }
+    el.addEventListener("pointerenter", at); el.addEventListener("pointermove", at);
+    el.addEventListener("pointerleave", function () { tip.hidden = true; });
+    el.setAttribute("tabindex", "0"); el.setAttribute("role", "img");
+    el.addEventListener("focus", function () {
+      var b = el.getBoundingClientRect(), r = box.getBoundingClientRect();
+      place(b.right - r.left, b.top - r.top);
+    });
+    el.addEventListener("blur", function () { tip.hidden = true; });
+  }
+
+  /* Figure 1 */
+  var rows = [
+    { lab: "Large industry · regulated price", sub: "2021, mean null", c: "--ind", v: -0.321, lo: -0.538, hi: -0.104, p: "0.006" },
+    { lab: "Large industry · regulated price", sub: "2021, trend null", c: "--ind", v: -0.151, lo: -0.306, hi: 0.005, p: "0.027" },
+    { lab: "Medium firms · regulated price", sub: "summers 2022–25", c: "--ind", v: -0.025, lo: -0.035, hi: -0.016, p: "0.002" },
+    { lab: "Low voltage · regulated price", sub: "households and small business", c: "--hh", v: -0.111, lo: -0.213, hi: -0.008, p: "0.019" },
+    { lab: "Households alone", sub: "smart meters (GoiEner)", c: "--hh", v: -0.053, lo: -0.077, hi: -0.039, p: "0.037" },
+    { lab: "Replication", sub: "paper's design and inference", band: "--band-hh", lo: -0.086, hi: -0.062, txt: "−0.06 to −0.09" },
+    { lab: "Enrich et al., published", sub: "regulated households", band: "--band-paper", lo: -0.135, hi: -0.082, txt: "−0.08 to −0.135" },
+    { lab: "Large industry · wholesale price", sub: "same hour, wind-speed instrument", c: "--ind", ring: true, v: -0.0006, lo: -0.0185, hi: 0.0265, p: "0.94" }
+  ];
+  var fs = document.getElementById("forest"), fbox = document.getElementById("forestbox");
+  var L = 250, R = 640, T = 10, B = 376, x0 = -0.6, x1 = 0.1;
+  function X(v) { return L + (v - x0) / (x1 - x0) * (R - L); }
+  var rowH = (B - T) / rows.length;
+  for (var i = 0; i <= 7; i++) {
+    var gv = Math.round((x0 + i * 0.1) * 10) / 10;
+    mk(fs, "line", { x1: X(gv), x2: X(gv), y1: T, y2: B, "class": gv === 0 ? "zero" : "grid" });
+    mk(fs, "text", { x: X(gv), y: B + 18, "text-anchor": "middle" }, gv === 0 ? "0" : sgn(gv, 1));
+  }
+  mk(fs, "text", { x: (L + R) / 2, y: B + 38, "text-anchor": "middle" }, "elasticity  (← stronger response)");
+  rows.forEach(function (r, k) {
+    var y = T + rowH * (k + 0.5), hit;
+    mk(fs, "text", { x: 0, y: y - 3, "class": "lab" }, r.lab);
+    mk(fs, "text", { x: 0, y: y + 14 }, r.sub);
+    if (r.band) {
+      var bw = X(r.hi) - X(r.lo);
+      mk(fs, "rect", { x: X(r.lo), y: y - 9, width: bw, height: 18, rx: 3, fill: "var(" + r.band + ")" });
+      mk(fs, "text", { x: X(r.hi) + 8, y: y + 4, "class": "val" }, r.txt);
+      hit = mk(fs, "rect", { x: X(r.lo) - 4, y: y - 16, width: bw + 8, height: 32, fill: "transparent" });
+      hover(fbox, hit, "<b>" + r.lab + "</b><br>" + r.sub + "<br>" + r.txt);
+    } else {
+      var col = "var(" + r.c + ")";
+      mk(fs, "line", { x1: X(r.lo), x2: X(r.hi), y1: y, y2: y, stroke: col, "stroke-width": 2 });
+      mk(fs, "line", { x1: X(r.lo), x2: X(r.lo), y1: y - 6, y2: y + 6, stroke: col, "stroke-width": 2 });
+      mk(fs, "line", { x1: X(r.hi), x2: X(r.hi), y1: y - 6, y2: y + 6, stroke: col, "stroke-width": 2 });
+      if (r.ring) mk(fs, "circle", { cx: X(r.v), cy: y, r: 5.5, fill: "var(--bg)", stroke: col, "stroke-width": 2.5 });
+      else mk(fs, "circle", { cx: X(r.v), cy: y, r: 6.5, fill: col, stroke: "var(--bg)", "stroke-width": 2 });
+      mk(fs, "text", { x: X(r.hi) + 10, y: y + 4, "class": "val" }, Math.abs(r.v) < 0.005 ? "0.00" : sgn(r.v, Math.abs(r.v) < 0.1 ? 3 : 2));
+      hit = mk(fs, "rect", { x: X(r.lo) - 6, y: y - 16, width: X(r.hi) - X(r.lo) + 12, height: 32, fill: "transparent" });
+      hover(fbox, hit, "<b>" + r.lab + "</b><br>" + r.sub + "<br>elasticity <b>" + sgn(r.v, 3) + "</b><br>95% interval [" +
+        sgn(r.lo, 3) + ", " + sgn(r.hi, 3) + "]<br>p " + r.p);
+    }
+  });
+  var ftb = document.getElementById("forestTable");
+  rows.forEach(function (r) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + r.lab + " (" + r.sub + ")</td><td class='r'>" + (r.band ? r.txt : sgn(r.v, 3)) + "</td><td class='r'>" +
+      (r.band ? "" : "[" + sgn(r.lo, 3) + ", " + sgn(r.hi, 3) + "]") + "</td><td class='r'>" + (r.p || "") + "</td>";
+    ftb.appendChild(tr);
+  });
+
+})();
+/* ---------- setting figure: tolls and charges by month and hour ---------- */
+(function () {
+  var G = {"2.0_old":[[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03],[44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03,44.03]],"2.0_new":[[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77],[6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77,41.77,41.77,133.12,133.12,133.12,133.12,41.77,41.77]],"6.1_old":[[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,19.92,19.92,26.67,26.67,26.67,19.92,19.92,19.92,19.92,19.92,26.67,26.67,26.67,19.92,19.92,19.92],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,19.92,19.92,26.67,26.67,26.67,19.92,19.92,19.92,19.92,19.92,26.67,26.67,26.67,19.92,19.92,19.92],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,5.28,5.28,5.28,5.28,5.28,5.28,5.28,5.28,10.62,10.62,10.62,10.62,10.62,10.62,5.28,5.28],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,19.92,19.92,19.92,26.67,26.67,26.67,26.67,26.67,26.67,26.67,26.67,19.92,19.92,19.92,19.92,19.92],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,19.92,19.92,19.92,26.67,26.67,26.67,26.67,26.67,26.67,26.67,26.67,19.92,19.92,19.92,19.92,19.92],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,5.28,10.62,10.62,10.62,10.62,10.62,10.62,5.28,5.28,5.28,5.28,5.28,5.28,5.28,5.28,5.28],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41,3.41],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,5.28,5.28,5.28,5.28,5.28,5.28,5.28,5.28,10.62,10.62,10.62,10.62,10.62,10.62,5.28,5.28],[2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,19.92,19.92,26.67,26.67,26.67,19.92,19.92,19.92,19.92,19.92,26.67,26.67,26.67,19.92,19.92,19.92]],"6.1_new":[[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,39.22,50.89,50.89,50.89,50.89,50.89,39.22,39.22,39.22,39.22,50.89,50.89,50.89,50.89,39.22,39.22],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,39.22,50.89,50.89,50.89,50.89,50.89,39.22,39.22,39.22,39.22,50.89,50.89,50.89,50.89,39.22,39.22],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,21.93,39.22,39.22,39.22,39.22,39.22,21.93,21.93,21.93,21.93,39.22,39.22,39.22,39.22,21.93,21.93],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,4.44,12.19,12.19,12.19,12.19,12.19,4.44,4.44,4.44,4.44,12.19,12.19,12.19,12.19,4.44,4.44],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,4.44,12.19,12.19,12.19,12.19,12.19,4.44,4.44,4.44,4.44,12.19,12.19,12.19,12.19,4.44,4.44],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,12.19,21.93,21.93,21.93,21.93,21.93,12.19,12.19,12.19,12.19,21.93,21.93,21.93,21.93,12.19,12.19],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,39.22,50.89,50.89,50.89,50.89,50.89,39.22,39.22,39.22,39.22,50.89,50.89,50.89,50.89,39.22,39.22],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,12.19,21.93,21.93,21.93,21.93,21.93,12.19,12.19,12.19,12.19,21.93,21.93,21.93,21.93,12.19,12.19],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,12.19,21.93,21.93,21.93,21.93,21.93,12.19,12.19,12.19,12.19,21.93,21.93,21.93,21.93,12.19,12.19],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,4.44,12.19,12.19,12.19,12.19,12.19,4.44,4.44,4.44,4.44,12.19,12.19,12.19,12.19,4.44,4.44],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,21.93,39.22,39.22,39.22,39.22,39.22,21.93,21.93,21.93,21.93,39.22,39.22,39.22,39.22,21.93,21.93],[2.89,2.89,2.89,2.89,2.89,2.89,2.89,2.89,39.22,50.89,50.89,50.89,50.89,50.89,39.22,39.22,39.22,39.22,50.89,50.89,50.89,50.89,39.22,39.22]],"6_old":[[6,6,6,6,6,6,6,6,2,2,1,1,1,2,2,2,2,2,1,1,1,2,2,2],[6,6,6,6,6,6,6,6,2,2,1,1,1,2,2,2,2,2,1,1,1,2,2,2],[6,6,6,6,6,6,6,6,4,4,4,4,4,4,4,4,3,3,3,3,3,3,4,4],[6,6,6,6,6,6,6,6,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],[6,6,6,6,6,6,6,6,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],[6,6,6,6,6,6,6,6,2,2,2,1,1,1,1,1,1,1,1,2,2,2,2,2],[6,6,6,6,6,6,6,6,2,2,2,1,1,1,1,1,1,1,1,2,2,2,2,2],[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],[6,6,6,6,6,6,6,6,4,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4],[6,6,6,6,6,6,6,6,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],[6,6,6,6,6,6,6,6,4,4,4,4,4,4,4,4,3,3,3,3,3,3,4,4],[6,6,6,6,6,6,6,6,2,2,1,1,1,2,2,2,2,2,1,1,1,2,2,2]],"6_new":[[6,6,6,6,6,6,6,6,2,1,1,1,1,1,2,2,2,2,1,1,1,1,2,2],[6,6,6,6,6,6,6,6,2,1,1,1,1,1,2,2,2,2,1,1,1,1,2,2],[6,6,6,6,6,6,6,6,3,2,2,2,2,2,3,3,3,3,2,2,2,2,3,3],[6,6,6,6,6,6,6,6,5,4,4,4,4,4,5,5,5,5,4,4,4,4,5,5],[6,6,6,6,6,6,6,6,5,4,4,4,4,4,5,5,5,5,4,4,4,4,5,5],[6,6,6,6,6,6,6,6,4,3,3,3,3,3,4,4,4,4,3,3,3,3,4,4],[6,6,6,6,6,6,6,6,2,1,1,1,1,1,2,2,2,2,1,1,1,1,2,2],[6,6,6,6,6,6,6,6,4,3,3,3,3,3,4,4,4,4,3,3,3,3,4,4],[6,6,6,6,6,6,6,6,4,3,3,3,3,3,4,4,4,4,3,3,3,3,4,4],[6,6,6,6,6,6,6,6,5,4,4,4,4,4,5,5,5,5,4,4,4,4,5,5],[6,6,6,6,6,6,6,6,3,2,2,2,2,2,3,3,3,3,2,2,2,2,3,3],[6,6,6,6,6,6,6,6,2,1,1,1,1,1,2,2,2,2,1,1,1,1,2,2]]};
+  var LABELS = { h0: [[12, "44", 44.03]], h1: [[4, "6", 6.0], [9, "42", 41.77], [12, "133", 133.12], [16, "42", 41.77], [20, "133", 133.12], [23, "42", 41.77]] };
+  var ns = "http://www.w3.org/2000/svg";
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function mk(svg, tag, attrs, text) {
+    var e = document.createElementNS(ns, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    svg.appendChild(e); return e;
+  }
+  function rgb(h) { h = h.trim().replace("#", ""); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function ramp(f) {
+    var cs = getComputedStyle(document.documentElement), lo = rgb(cs.getPropertyValue("--ramp-lo")), hi = rgb(cs.getPropertyValue("--ramp-hi"));
+    var g = Math.pow(f, 0.8);
+    return "rgb(" + lo.map(function (v, i) { return Math.round(v + (hi[i] - v) * g); }).join(",") + ")";
+  }
+  var tip = function (box) { return box.querySelector(".tip"); };
+  function draw(id, grid, vmax, per, other, label) {
+    var svg = document.getElementById(id), box = document.getElementById(id + "box");
+    var l = 34, r = 384, top = 4, rowH = 15, cw = (r - l) / 24, bot = top + 12 * rowH;
+    function paint() {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      for (var m = 0; m < 12; m++) {
+        mk(svg, "text", { x: l - 6, y: top + m * rowH + rowH / 2 + 4, "text-anchor": "end" }, MON[m]);
+        for (var h = 0; h < 24; h++) {
+          var v = grid[m][h];
+          var c = mk(svg, "rect", { x: l + h * cw, y: top + m * rowH, width: cw + 0.3, height: rowH - 1.5, fill: ramp(v / vmax) });
+          (function (m, h, v, c) {
+            function show(e) {
+              var tp = tip(box), rr = box.getBoundingClientRect();
+              var o = other[m][h];
+              tp.innerHTML = "<b>" + MON[m] + ", " + h + "–" + (h + 1) + "h</b><br>" + label + ": <b>" + v.toFixed(1) + "</b> €/MWh" +
+                (per ? " (P" + per[m][h] + ")" : "") + "<br>" + (label === "after" ? "before" : "after") + ": " + o.toFixed(1) + " €/MWh";
+              tp.hidden = false;
+              var x = (e.clientX || rr.left + 10) - rr.left, y = (e.clientY || rr.top + 10) - rr.top;
+              var left = x + 14; if (left + tp.offsetWidth > box.clientWidth) left = Math.max(0, x - tp.offsetWidth - 14);
+              tp.style.left = left + "px"; tp.style.top = Math.max(0, y - 12) + "px";
+            }
+            c.addEventListener("pointerenter", show); c.addEventListener("pointermove", show);
+            c.addEventListener("pointerleave", function () { tip(box).hidden = true; });
+          })(m, h, v, c);
+        }
+      }
+      [0, 6, 12, 18, 24].forEach(function (h) { mk(svg, "text", { x: l + h * cw, y: bot + 16, "text-anchor": "middle" }, h + "h"); });
+      (LABELS[id] || []).forEach(function (q) {
+        var f = q[2] / vmax, dark = Math.pow(f, 0.8) > 0.55;
+        var isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        mk(svg, "text", { x: l + q[0] * cw, y: top + 6 * rowH + 4, "text-anchor": "middle", "class": "val",
+          style: "fill:" + ((dark !== isDark) ? "#ffffff" : "#0b0b0b") }, q[1]);
+      });
+    }
+    paint();
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
+  }
+  var vh = 133.12, vf = 50.89;
+  draw("f0", G["6.1_old"], vf, G["6_old"], G["6.1_new"], "before");
+  draw("f1", G["6.1_new"], vf, G["6_new"], G["6.1_old"], "after");
+})();
+</script>

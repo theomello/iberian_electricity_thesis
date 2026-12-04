@@ -29,3 +29,12 @@ Endesa Portugal (`ENDPC2`), the retailers ERSE names as dominant in the industri
 - **Reading:** retailer schedules follow business *levels* but not the business *hourly shape* (they are forecasts and
   contract blocks). For the within-day design the national total is already a closer proxy for Portuguese HV than the
   candidate, at least in 2023–26. Script: scratch only (not kept); re-derivable from the two sources above.
+
+## Request for 2018–2022 history: refused (verified 2026-12-04)
+Request sent 2026-11-18 to E-REDES's open-data team (preference 1: national consumption by voltage, 15-min/hourly/daily,
+2018–2022; 2: monthly billed energy by voltage and tariff period, 2018-01 → 2020-10; 3: who holds them). Reply
+2026-12-03: E-REDES **holds no equivalent series for periods before the published datasets**; what it has is what the
+portal shows, so no additional history can be provided. The reply did not answer item 3 (which body holds them).
+Consequence: from E-REDES, Portuguese consumption by voltage starts 2020-11 (monthly) and 2023-01 (15-min), and no
+2018–2021 low-voltage control can come from this source. REN (national totals only) and ERSE (client counts) were
+not asked.

@@ -4,7 +4,7 @@
 an appendix and what is left out. Part 1 sorts every research thread. Part 2 is the outline that follows from it.
 Part 3 lists what is still owed before writing.
 
-**Constraints.** Master's thesis, deadline **9 February 2027, 12 noon** (about ten and a half weeks from today).
+**Constraints.** Master's thesis, deadline **8 February 2027 (Monday), 12 noon** (due date on the signed ISC registration form, `docs/admin/`, issued 8 September 2026) (about ten and a half weeks from today).
 Length **60,000–120,000 characters** including spaces, excluding the table of contents, sources, footnotes and
 appendices; target about 100,000 (budget per chapter below, checked by `make count`). Submitted as PDF through the ISC
 web form, named `Matrikelnummer_First-Last_Masterarbeit_Abgabeversion_DD-MM-YYYY` (no umlauts or special characters),
@@ -212,10 +212,10 @@ panel and control dependence. F. CES and nested CES. G. Data traps that matter f
 
 9. CNMC energy by toll and period (due about 24 Dec, extendable to about 24 Jan): could identify small business. Plan
    the thesis without it.
-10. Portuguese control (E-REDES/REN/ERSE): open, unlikely before February.
+10. Portuguese control (E-REDES/REN/ERSE): **E-REDES refused on 2026-12-03** (holds no series before 2020-11 monthly / 2023 15-min); REN and ERSE not asked. Plan the thesis on the national-total control.
 
 **Timeline sketch (10.5 weeks):**
 - by 6 Dec: outline frozen; LaTeX skeleton built (done 26 Nov); figure scripts written;
 - 7 Dec – 10 Jan: chapters 2–9 drafted (about one a week, holidays included);
 - 11 – 24 Jan: introduction, conclusion, appendices;
-- 25 Jan – 9 Feb: supervisor read, revisions, final Overleaf build.
+- 25 Jan – 8 Feb: supervisor read, revisions, final Overleaf build.

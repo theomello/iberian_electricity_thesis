@@ -1,4 +1,4 @@
-# Read by latexmk locally and by Overleaf.
+# Local builds only: not uploaded to Overleaf (scripts/build/overleaf_sync.py), which uses pdfLaTeX + biber anyway.
 $pdf_mode = 1;          # pdflatex
 $bibtex_use = 2;        # run biber, clean .bbl
 $out_dir = 'build';

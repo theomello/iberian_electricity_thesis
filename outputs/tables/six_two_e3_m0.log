@@ -1,0 +1,22 @@
+X0 data gates
+  E0-E6 / 1193 in 2014: min 0.9999 max 1.0262 months 12 -> FAIL
+  E0-E6 / 1193 in 2017: min 1.0001 max 1.0002 months 12 -> pass
+  E0 complete 2014-2017: pass
+  6.2 complete 2014-2017: pass
+  6.3 complete 2014-2017: pass
+  6.4 complete 2014-2017: pass
+  REN points per day: [(92, 13), (96, 4509), (100, 12)]
+6.2 {'series': '6.2', 'eta_2021': -0.0637, 'placebo_mean': 0.0195, 'placebo_sd': 0.0168, 'slope': -0.0009, 'slope_se': 0.0045, 'mean_effect': np.float64(-0.0832), 'mean_p': 0.003, 'mean_lo': np.float64(-0.13), 'mean_hi': np.float64(-0.0365), 'yhat_2021': np.float64(0.0155), 'trend_effect': np.float64(-0.0792), 'trend_p': 0.0251, 'trend_lo': np.float64(-0.1585), 'trend_hi': np.float64(0.0001)} 2014:+0.023 2015:+0.028 2016:+0.010 2017:+0.031 2018:-0.010 2019:+0.035
+6.3 {'series': '6.3', 'eta_2021': -0.2329, 'placebo_mean': 0.1975, 'placebo_sd': 0.1808, 'slope': -0.0912, 'slope_se': 0.0159, 'mean_effect': np.float64(-0.4304), 'mean_p': 0.0393, 'mean_lo': np.float64(-0.9324), 'mean_hi': np.float64(0.0716), 'yhat_2021': np.float64(-0.2131), 'trend_effect': np.float64(-0.0198), 'trend_p': 0.4273, 'trend_lo': np.float64(-0.3019), 'trend_hi': np.float64(0.2622)} 2014:+0.418 2015:+0.339 2016:+0.304 2017:+0.114 2018:-0.028 2019:+0.038
+6.4 {'series': '6.4', 'eta_2021': -0.3368, 'placebo_mean': 0.3256, 'placebo_sd': 0.083, 'slope': -0.0201, 'slope_se': 0.0198, 'mean_effect': np.float64(-0.6624), 'mean_p': 0.0004, 'mean_lo': np.float64(-0.8928), 'mean_hi': np.float64(-0.4319), 'yhat_2021': np.float64(0.2352), 'trend_effect': np.float64(-0.5719), 'trend_p': 0.0053, 'trend_lo': np.float64(-0.9221), 'trend_hi': np.float64(-0.2218)} 2014:+0.360 2015:+0.419 2016:+0.354 2017:+0.247 2018:+0.202 2019:+0.372
+pool {'series': 'pool', 'eta_2021': -0.1771, 'placebo_mean': 0.1429, 'placebo_sd': 0.0808, 'slope': -0.0377, 'slope_se': 0.0106, 'mean_effect': np.float64(-0.3199), 'mean_p': 0.0073, 'mean_lo': np.float64(-0.5443), 'mean_hi': np.float64(-0.0955), 'yhat_2021': np.float64(-0.0266), 'trend_effect': np.float64(-0.1505), 'trend_p': 0.0449, 'trend_lo': np.float64(-0.338), 'trend_hi': np.float64(0.0371)} 2014:+0.232 2015:+0.216 2016:+0.183 2017:+0.102 2018:+0.024 2019:+0.100
+
+RULES
+T1 6.2: eta -0.06369 (committed -0.06369), mean +0.01955 (+0.01955), sd 0.01684 (0.01684) -> pass
+T1 6.3: eta -0.23291 (committed -0.23291), mean +0.19751 (+0.19751), sd 0.18080 (0.18080) -> pass
+T1 6.4: eta -0.33676 (committed -0.33676), mean +0.32562 (+0.32562), sd 0.08300 (0.08300) -> pass
+   sanity, pool trend null (A2 committed: yhat -0.026, effect -0.151, p 0.044, [-0.337, +0.036]): yhat -0.027 effect -0.150 p 0.045 [-0.338, +0.037]
+6.2: T2 slope -0.0009 (se 0.0045) established False | T3 mean effect -0.083, trend effect -0.079, gap 0.004 -> settled | T4 detected mean p 0.003, trend p 0.025
+6.3: T2 slope -0.0912 (se 0.0159) established True | T3 mean effect -0.430, trend effect -0.020, gap 0.411 -> NOT settled | T4 detected mean p 0.039, trend p 0.427
+6.4: T2 slope -0.0201 (se 0.0198) established False | T3 mean effect -0.662, trend effect -0.572, gap 0.090 -> settled | T4 detected mean p 0.000, trend p 0.005
+M0 pass: source 1216 reproduces the committed 6.2 baseline

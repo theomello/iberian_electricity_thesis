@@ -36,4 +36,17 @@ make overleaf-status   # files changed here (tables, figures, ...) to upload to 
   project, or older than the last one pulled, is refused; deletions are only reported, never carried out.
 - Not sent to Overleaf: `latexmkrc`, `Makefile`, `README.md`, `revision.md`, `build/`.
 - With Overleaf premium (planned for the last month) the same folder can be linked by git subtree instead.
-Deadline: 8 February 2027 (Monday), 12 noon, through the ISC web form (signed registration form in `docs/admin/`, kept out of git).
+## Submission (ISC rules, copied from the ISC "Infos zum Studium A–Z" page on 2026-12-04)
+
+- **Deadline: 8 February 2027 (Monday), 12 noon.** The submission day is the due date on the signed registration form
+  (in `docs/admin/`, kept out of git).
+- Upload the PDF through the ISC web form (https://www.lmu.de/isc/de/elektronische-abgabe-der-abschlussarbeit/) by
+  12 noon on that day. No printed copy is needed for now. A successful upload sends an automatic confirmation email.
+- **Only the first upload counts.** Re-uploads are ignored, so upload once, the final version.
+- Size limit 11 MB (`make submission` warns above it). If the file is larger, contact the ISC before the due date.
+- The PDF must contain the signed declaration (ehrenwörtliche Erklärung), in German even for an English thesis
+  (`frontmatter/declaration.tex`; a signed scan at `frontmatter/declaration-signed.pdf` is used if present).
+- A failed thesis (late, or graded 5.0) may be repeated once at the next regular date, unless the due date falls in
+  the 6th subject semester of the Master's, where it counts as the second attempt and cannot be repeated.
+- Illness (certified inability to sit exams): the working period can be extended by at most half its length,
+  11 weeks for a Master's thesis. A longer need means withdrawing from the topic and taking a new one. Ask the ISC.

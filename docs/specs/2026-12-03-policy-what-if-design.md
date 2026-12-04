@@ -106,3 +106,42 @@ Fixed before any scenario was computed; nothing had been run.
 - **K1** checks both that the engine reproduces the registered function (to €0.01) and that the function still
   gives the registered −2.39 on today's data (to €0.01). Either failure stops the run.
 - **W3 draws** carry the ladder's η draw as well as the hourly term (the same η in both), as in W1(b).
+
+## Results (run 2026-12-04, `scripts/analysis/policy_what_if.py`, committed in 1750669 before the single run; outputs `outputs/tables/policy_what_if.csv`, log `policy_what_if_run.log`; table `paper/tables/policy_what_if.tex` by `scripts/build/paper_policy_table.py`)
+
+**Checks.** K1 passes: the engine reproduces the registered function exactly (|diff| 0.0000), and today's data give
+−2.387 against the registered −2.391 (within €0.01). The CES refit reproduces the selected σ's (0.07251, 0.20125).
+K3: five rows flagged as extrapolation. K4: MW moved rises with k under both maps. **K2 came out at 1.19, not
+the expected 0.4** (see the reading).
+
+| Scenario | MW out of 18–21h [5–95%] | evening − night price, €/MWh [5–95%] | E0 wholesale cost, €/MWh |
+|---|---|---|---|
+| W1(b) elasticity map, k = 0.5 / 1 / 1.5* / 2* | 144 / 289 [133, 457] / 435 / 581 | −1.20 / −2.39 [−3.78, −1.09] / −3.60 / −4.72 | +0.05 / +0.07 / +0.04 / +0.00 |
+| W1(a) nested CES map, k = 0.5 / 1 / 1.5* / 2* | 173 / 344 [322, 368] / 511 / 676 | −1.38 / −2.83 [−3.07, −2.61] / −4.14 / −5.39 | +0.06 / +0.07 / +0.03 / −0.03 |
+| W2 industry's elasticity −0.15 / −0.32* | 375 / 804 | −3.14 / −6.43 | +0.06 / −0.07 |
+| W3 hourly exposure, λ 0.01 / 0.47 / 0.71 | 290 / 309 / 320 | −2.40 / −2.54 / −2.58 | +0.09 / +0.10 / +0.11 |
+| W4 (restated) E0 only / E0 + industry | — | −2.39 / −2.62 (industry 9% of the contrast) | — |
+
+\* outside the doses seen in 2021. W3's extra evening MW from hourly exposure: 0.1% (λ point), 6.9% and 10.5% (upper
+bounds) of the 289 MW the ladder moved.
+
+**Reading.**
+- **The lever is roughly linear.** Doubling the 2021 ladder would have moved about 580–680 MW out of the evening and
+  doubled the evening-to-night price contrast to about −€4.7 to −5.4. Halving it halves both.
+- **Consumers' wholesale cost barely moves at any ladder** (|Δ| ≤ €0.11/MWh). The night price rises about as much as
+  the evening price falls, so the shift moves cost between hours. It does not lower it. The cost turns slightly
+  negative only beyond k ≈ 2.
+- **Hourly-price exposure for everyone adds little:** at most 7–10% more evening MW at the T1 upper bounds of λ,
+  0.1% at the point. This is the policy form of the core contrast: the period ladder does the work, and the hourly
+  price does not.
+- **If low voltage were as responsive as large industry,** the same ladder would have moved 1.3× (−0.15) to 2.8×
+  (−0.32) the MW.
+- **K2 and the two maps (correcting the note's expectation).** Under the energy-neutral level, both maps are
+  shape-only. So the "CES explains about 40%" from S3 of the CES spec, which compares an own-hour elasticity with
+  column 4's level-inclusive one, does not carry over. The CES map gives 1.19× the registered shift's MW at k = 1
+  (344 against 289 MW), inside the elasticity map's band. The note's framing of (a) as a lower and (b) as an upper
+  bound is therefore withdrawn: they are two estimates of the same shape and agree within about 20%. The CES band
+  is narrow because it carries only the σ's sampling error, not the year-to-year drift that the six-summer placebo sd
+  measures. **Quote the elasticity map's band.**
+- **Limits as stated in the note:** offers held fixed (checked only for the 2021 shift), constant elasticity beyond
+  k = 1, W2 a ceiling and not a forecast, W3's λ taken from industry, no welfare or network-cost effects.

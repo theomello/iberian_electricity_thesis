@@ -212,7 +212,7 @@ panel and control dependence. F. CES and nested CES. G. Data traps that matter f
 
 9. CNMC energy by toll and period (due about 24 Dec, extendable to about 24 Jan): could identify small business. Plan
    the thesis without it.
-10. Portuguese control (E-REDES/REN/ERSE): open, unlikely before February.
+10. Portuguese control (E-REDES/REN/ERSE): **E-REDES refused on 2026-12-03** (holds no series before 2020-11 monthly / 2023 15-min); REN and ERSE not asked. Plan the thesis on the national-total control.
 
 **Timeline sketch (10.5 weeks):**
 - by 6 Dec: outline frozen; LaTeX skeleton built (done 26 Nov); figure scripts written;

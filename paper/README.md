@@ -16,5 +16,24 @@ make count      # main-text characters vs the 60,000–120,000 limit and per-cha
 make submission MATRIKEL=12345678 NAME=First-Last   # ISC-named PDF, plan boxes hidden, warns above 11 MB
 ```
 
-**Overleaf:** zip this folder (without `build/`) and upload it as a new project; `latexmkrc` and biber work there.
+## Overleaf
+
+Write in Overleaf; this folder stays the master copy. Without Overleaf premium there is no git link, so the two are
+kept in step with zip downloads by `scripts/build/overleaf_sync.py` (three-way: here, Overleaf, last sync).
+
+```bash
+make overleaf-pack     # once: build/overleaf-upload.zip -> Overleaf "New project > Upload project"; commit .overleaf-base/
+make overleaf-pull     # Overleaf "Menu > Download > Source" first; takes the newest such zip in ~/Downloads
+make overleaf-status   # files changed here (tables, figures, ...) to upload to Overleaf
+```
+
+- **Text** (chapters, appendix, `main.tex`, `references.bib`, ...) is best edited in Overleaf. Edits made on both sides
+  are merged; where the same lines changed, both versions are kept between `<<<<<<<` markers to resolve by hand.
+- **Generated files** (`tables/`, `figures/`, `numbers_tariff.tex`) are written by scripts here and only uploaded to
+  Overleaf; an Overleaf edit to one is reported, never copied back. Change the script instead.
+- `pull` needs a clean `paper/` and only changes the working tree: review `git diff -- paper`, then commit
+  (including `.overleaf-base/` and `.overleaf-sync.json`, the record of what Overleaf holds). A zip from another
+  project, or older than the last one pulled, is refused; deletions are only reported, never carried out.
+- Not sent to Overleaf: `latexmkrc`, `Makefile`, `README.md`, `revision.md`, `build/`.
+- With Overleaf premium (planned for the last month) the same folder can be linked by git subtree instead.
 Deadline: 9 February 2027, 12 noon, through the ISC web form.

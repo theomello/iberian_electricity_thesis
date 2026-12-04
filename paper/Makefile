@@ -1,13 +1,14 @@
 # Build the thesis and the submission copy.
 #   make             -> build/main.pdf
 #   make count       -> character count of the main text (limit 60,000-120,000)
+#   make overleaf-pack | overleaf-pull [ZIP=...] | overleaf-status  -> see README.md, "Overleaf"
 #   make submission MATRIKEL=12345678 NAME=First-Last
 #                    -> <MATRIKEL>_<NAME>_Masterarbeit_Abgabeversion_<DD-MM-YYYY>.pdf (ISC naming;
 #                       no umlauts or special characters), plan boxes hidden, warns above 11 MB.
 PY := ../.venv/bin/python
 DATE ?= $(shell date +%d-%m-%Y)
 
-.PHONY: pdf count submission clean
+.PHONY: pdf count submission clean overleaf-pack overleaf-pull overleaf-status
 pdf:
 	latexmk main.tex
 
@@ -23,3 +24,13 @@ submission:
 
 clean:
 	latexmk -C main.tex
+
+# Overleaf without its paid Git features: zip downloads, three-way sync (../scripts/build/overleaf_sync.py).
+overleaf-pack:
+	$(PY) ../scripts/build/overleaf_sync.py pack
+
+overleaf-pull:
+	$(PY) ../scripts/build/overleaf_sync.py pull $(ZIP)
+
+overleaf-status:
+	$(PY) ../scripts/build/overleaf_sync.py status

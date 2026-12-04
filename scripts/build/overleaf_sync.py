@@ -18,8 +18,8 @@ How it works. paper/.overleaf-base/ holds, for every synced file, the last versi
     edit to one is reported, so it can be moved into the script that writes the file.
 New files made in Overleaf (a new chapter, an uploaded image) are copied in. Deletions are never carried out, only
 reported, and a file deleted on one side but edited on the other is kept. Safety checks: a zip from another project
-(fewer than half of the synced files) or older than the last pulled one is refused, and a file whose Overleaf version
-is an earlier synced version is skipped (--force overrides the zip-level checks). Paths git ignores (e.g. the signed
+(fewer than half of the synced files; --force) or downloaded before the last pull or the pack (--allow-older) is
+refused. Files whose names differ only in letter case are never merged into one another. Paths git ignores (e.g. the signed
 declaration) are never copied. `pull` needs a clean paper/ and changes the working tree only: review
 `git diff -- paper`, then commit (base and .overleaf-sync.json included).
 """
@@ -28,6 +28,8 @@ import datetime as dt
 import fnmatch
 import hashlib
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -43,7 +45,8 @@ BASE = PAPER / ".overleaf-base"
 STATE = PAPER / ".overleaf-sync.json"
 PACK = PAPER / "build" / "overleaf-upload.zip"
 DOWNLOADS = Path.home() / "Downloads"
-MARKER = b"<<<<<<< here (repo)"
+MARKER = re.compile(rb"^(<<<<<<< here \(repo\)|>>>>>>> Overleaf)\s*$", re.M)
+CONFLICT_DIR = PAPER / "build" / "overleaf-conflicts"
 
 # Written by scripts, never taken back from Overleaf.
 GENERATED = ["tables/*", "figures/*", "numbers_tariff.tex"]
@@ -68,7 +71,7 @@ def match(path, patterns):
 
 
 def is_generated(path):
-    return match(path, GENERATED)
+    return match(path.casefold(), GENERATED)
 
 
 def is_text(path):
@@ -117,7 +120,41 @@ def write(root, path, data):
     f.write_bytes(data)
 
 
+def exact_exists(root, path):
+    """True only if every part of path exists with exactly this letter case (the Mac file system ignores case)."""
+    d = root
+    for part in Path(path).parts:
+        if not d.is_dir() or part not in {nfc(x) for x in os.listdir(d)}:
+            return False
+        d = d / part
+    return True
+
+
+def case_clash(root, path):
+    """The first existing folder or file whose name equals a part of path except in letter case, else None."""
+    d = root
+    for part in Path(path).parts:
+        if not d.is_dir():
+            return None
+        names = {nfc(x) for x in os.listdir(d)}
+        if part not in names:
+            other = next((x for x in names if x.casefold() == part.casefold()), None)
+            return str((d / other).relative_to(root)) if other else None
+        d = d / part
+    return None
+
+
+def rename_base(old, new):
+    """Move a base file to a name differing only in case, in two steps (safe on a case-insensitive disk)."""
+    tmp = BASE / (old + ".case-rename-tmp")
+    (BASE / old).rename(tmp)
+    write(BASE, new, tmp.read_bytes())
+    tmp.unlink()
+
+
 def remove_base(path):
+    if not exact_exists(BASE, path):
+        return
     f = BASE / path
     f.unlink()
     for d in f.parents:
@@ -131,7 +168,7 @@ def paper_dirty():
 
 
 def refuse_markers():
-    left = [p for p in local_files() if MARKER in (PAPER / p).read_bytes()]
+    left = [p for p in local_files() if MARKER.search((PAPER / p).read_bytes())]
     if left:
         sys.exit("unresolved Overleaf conflict markers in:\n  " + "\n  ".join(left) + "\nresolve them first.")
 
@@ -144,6 +181,7 @@ def load_state():
 def cmd_pack(args):
     if paper_dirty() and not args.allow_dirty:
         sys.exit("paper/ has uncommitted changes; commit them first (or pass --allow-dirty).\n" + paper_dirty())
+    refuse_markers()
     if base_files() and not args.reset:
         sys.exit("paper/.overleaf-base/ already exists: the Overleaf project was set up before.\n"
                  "Use `status` to see what to upload, or pass --reset to start a new Overleaf project from scratch.")
@@ -233,21 +271,6 @@ def merge3(local, base, theirs):
         return r.stdout, r.returncode == 0
 
 
-def earlier_base_blobs(path):
-    """Blob ids of every committed version of paper/.overleaf-base/<path> (to spot a stale Overleaf download)."""
-    out = git("log", "--format=", "--raw", "--no-abbrev", "--", f"paper/.overleaf-base/{path}").stdout.decode()
-    blobs = set()
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) >= 4 and line.startswith(":"):
-            blobs.update(parts[2:4])
-    return blobs
-
-
-def blob_id(data):
-    return git("hash-object", "--stdin", input=data).stdout.decode().strip()
-
-
 def is_utf8(*blobs):
     try:
         for b in blobs:
@@ -278,12 +301,12 @@ def cmd_pull(args):
         sys.exit(f"only {share:.0%} of the synced files are in this zip: it looks like another project. "
                  "Nothing changed (--force to pull anyway).")
     state = load_state()
-    if state.get("zip_sha256") and state["zip_sha256"] != zip_sha and not args.force:
-        older = (newest and state.get("zip_newest_entry") and newest < dt.datetime.fromisoformat(state["zip_newest_entry"]))
-        older = older or mtime < dt.datetime.fromisoformat(state["zip_mtime"])
-        if older:
-            sys.exit(f"this zip is older than the one pulled last ({state['zip_mtime']}): pulling it would undo newer "
-                     "Overleaf text. Download the project again. Nothing changed (--force to pull anyway).")
+    last = state.get("zip_mtime") if state.get("zip_sha256") != zip_sha else None
+    for when, what in ((last, "the zip pulled last"), (state.get("packed"), "the pack the Overleaf project was made from")):
+        if when and mtime < dt.datetime.fromisoformat(when) and not args.allow_older:
+            sys.exit(f"this zip was downloaded {mtime:%Y-%m-%d %H:%M:%S}, before {what} ({when}): pulling it could "
+                     "undo newer Overleaf text. Download the project again. Nothing changed (--allow-older to pull "
+                     "anyway).")
 
     try:
         remote = {n: zf.read(i) for n, i in entries.items()}
@@ -294,11 +317,20 @@ def cmd_pull(args):
             sys.exit(f"refusing unsafe path in zip: {n}")
 
     local_set, base_set = set(local_files()), set(base_list)
+    renamed = []
+    for b in sorted(base_set - local_set - set(remote)):    # renamed here by case (git mv), as Overleaf has it
+        new = next((n for n in local_set & set(remote) - base_set if n.casefold() == b.casefold()), None)
+        if new:
+            rename_base(b, new)
+            base_set = (base_set - {b}) | {new}
+            renamed.append(f"{b} -> {new}")
     known = local_set | base_set
     folded = {p.casefold(): p for p in known}
-    keys = {k: [] for k in ("taken", "merged", "new_in", "new_generated", "conflict", "restored", "stale",
+    keys = {k: [] for k in ("taken", "merged", "new_in", "new_generated", "conflict", "restored",
                             "generated_edited", "kept", "renamed_case", "ignored", "deleted_ol_clean",
-                            "deleted_ol_edited", "deleted_here", "deleted_both")}
+                            "deleted_ol_edited", "deleted_here", "deleted_both", "case_synced", "case_folder",
+                            "binary_conflict")}
+    keys["case_synced"] = renamed
     skip = set()
     for n in list(remote):                                   # name differs from a known file only in case
         if n not in known and n.casefold() in folded:
@@ -324,6 +356,10 @@ def cmd_pull(args):
                 keys["deleted_ol_edited"].append(p)
             continue
         if local is None and base is None:                   # new in Overleaf
+            clash = case_clash(PAPER, p) or case_clash(BASE, p)
+            if clash:
+                keys["case_folder"].append(f"{p}  (here: {clash})")
+                continue
             write(PAPER, p, theirs)
             write(BASE, p, theirs)
             keys["new_generated" if is_generated(p) else "new_in"].append(p)
@@ -343,9 +379,6 @@ def cmd_pull(args):
         if theirs == base:                                   # only here changed
             keys["kept"].append(p)
             continue
-        if base is not None and blob_id(theirs) in earlier_base_blobs(p):
-            keys["stale"].append(p)                          # Overleaf zip holds an earlier synced version
-            continue
         if is_generated(p):                                  # Overleaf edited a script-written file
             write(BASE, p, theirs)
             keys["generated_edited"].append(p)
@@ -357,7 +390,8 @@ def cmd_pull(args):
             continue
         base = base or b""                                   # changed on both sides (or added on both)
         if not (is_text(p) and is_utf8(local, base, theirs)):
-            keys["conflict"].append(p + "  (binary, changed on both sides: nothing copied)")
+            write(CONFLICT_DIR, p, theirs)
+            keys["binary_conflict"].append(f"{p}  -> Overleaf's version: {(CONFLICT_DIR / p).relative_to(ROOT)}")
             continue
         merged, clean = merge3(local, base, theirs)
         write(PAPER, p, merged)                              # as git does: conflicts marked inside the file
@@ -384,7 +418,11 @@ def print_report(r):
         ("conflict", "CONFLICT: same lines edited on both sides, marked in the file (resolve, then upload)"),
         ("restored", "Deleted here but edited in Overleaf since: Overleaf version restored (delete again on both "
                      "sides if intended)"),
-        ("stale", "SKIPPED: the zip has an older version of these than Overleaf last had (download again)"),
+        ("binary_conflict", "CONFLICT (binary, changed on both sides): kept here; compare with Overleaf's copy, "
+                            "then upload the one to keep"),
+        ("case_synced", "Renamed here by letter case as in Overleaf: sync record follows"),
+        ("case_folder", "New in Overleaf but its folder or name differs here only in letter case: NOT copied "
+                        "(rename the folder in Overleaf to match)"),
         ("generated_edited", "Generated file edited in Overleaf, NOT copied (move the edit into its script)"),
         ("kept", "Changed here only: upload these to Overleaf"),
         ("renamed_case", "Renamed in Overleaf by letter case only, nothing done (rename here with git mv)"),
@@ -436,7 +474,8 @@ def main():
     p.add_argument("--allow-dirty", action="store_true", help="pack even with uncommitted changes in paper/")
     p = sub.add_parser("pull", help="bring Overleaf edits back from a downloaded zip")
     p.add_argument("zip", nargs="?", help="path to the Overleaf zip (default: newest matching zip in ~/Downloads)")
-    p.add_argument("--force", action="store_true", help="pull a zip that looks foreign or older than the last one")
+    p.add_argument("--force", action="store_true", help="pull a zip although few synced files are in it")
+    p.add_argument("--allow-older", action="store_true", help="pull a zip downloaded before the last pull or pack")
     sub.add_parser("status", help="files changed here that Overleaf does not have yet")
     args = ap.parse_args()
     {"pack": cmd_pack, "pull": cmd_pull, "status": cmd_status}[args.cmd](args)

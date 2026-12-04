@@ -92,3 +92,17 @@ Reported as the 5th–95th percentile. Curve uncertainty is not drawn, as in the
 `outputs/tables/policy_what_if.csv`, and `scripts/build/paper_policy_table.py` writes `paper/tables/policy_what_if.tex`.
 The script is committed before its single run. Expected run time: minutes per scenario, as the re-clearing of the
 validity test.
+
+## Amendment 2026-12-04 (before the run, after a three-lens code review)
+Fixed before any scenario was computed; nothing had been run.
+- **Level.** Only the energy-neutral level is reported. A scenario here is a *shape* (the CES map gives shares only),
+  so the F and M levels of the price-effect test, which concern the unidentified level of the registered 2021 shift,
+  have no counterpart for k ≠ 1. The "F / M as in that test" in Inputs is withdrawn. The 2021 level range stays the
+  one already registered (contrast −1.7 to −2.4).
+- **The CES dose.** The CES map scales the 2021 ladder in the units the σ's were estimated on (log all-in price):
+  ln((T_k + E21) / (44 + E21)), T_k the 2.0TD period toll and charge (`tou_tariff_prices_2021.csv`), 44 the old flat
+  2.0A toll and charge, E21 = €100.81. Peak − valley 0.784, as in the example. The first code scaled the instrument
+  z instead, built at the pre-reform energy price (€61.39), which overstates the 2021 ladder by about 1.5×.
+- **K1** checks both that the engine reproduces the registered function (to €0.01) and that the function still
+  gives the registered −2.39 on today's data (to €0.01). Either failure stops the run.
+- **W3 draws** carry the ladder's η draw as well as the hourly term (the same η in both), as in W1(b).

@@ -36,4 +36,4 @@ make overleaf-status   # files changed here (tables, figures, ...) to upload to 
   project, or older than the last one pulled, is refused; deletions are only reported, never carried out.
 - Not sent to Overleaf: `latexmkrc`, `Makefile`, `README.md`, `revision.md`, `build/`.
 - With Overleaf premium (planned for the last month) the same folder can be linked by git subtree instead.
-Deadline: 9 February 2027, 12 noon, through the ISC web form.
+Deadline: 8 February 2027 (Monday), 12 noon, through the ISC web form (signed registration form in `docs/admin/`, kept out of git).
